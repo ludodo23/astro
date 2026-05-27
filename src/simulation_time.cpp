@@ -6,6 +6,6 @@ namespace astro::core {
 ts::TimePoint SimulationTime::epoch_{
     ts::TimePoint::from_jd_utc(0.0)   // valeur sentinelle, écrasée par set_epoch()
 };
-bool SimulationTime::epoch_initialized_ = false;
+SimulationTime::EpochState SimulationTime::state_ = SimulationTime::EpochState::Unset;
 
 } // namespace astro::core
