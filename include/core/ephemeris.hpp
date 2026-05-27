@@ -9,20 +9,8 @@
 #include <string>
 #include <vector>
 
-namespace astro::ephemeris
+namespace astro::core::ephemeris
 {
-
-class AstroException : public std::runtime_error
-{
-public:
-    explicit AstroException(const std::string& msg);
-};
-
-class EphemerisException : public AstroException
-{
-public:
-    explicit EphemerisException(const std::string& msg);
-};
 
 class Ephemeris
 {
@@ -122,4 +110,4 @@ private:
     int m_orientationUnitFlag = 0;
 };
 
-}} // namespace astro
+}}} // namespace astro
