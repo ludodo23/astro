@@ -2,10 +2,9 @@
 
 #include <calceph.h>
 
-#include <Eigen/Core>
-#include <Eigen/Geometry>
+#include "astro/core/error.hpp"
+#include "astro/core/types.hpp"
 
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -64,14 +63,14 @@ public:
 
 public:
 
-    Eigen::Vector3d getPosition(
+    Vector3 getPosition(
         double jd0,
         double jd1,
         int target,
         int center = 1
     ) const;
 
-    Eigen::Quaterniond getAttitude(
+    Quaternion getAttitude(
         double jd0,
         double jd1,
         int target
