@@ -3,30 +3,7 @@
 #include <sstream>
 #include <utility>
 
-namespace astro
-{
-
-//=============================================================================
-// AstroException
-//=============================================================================
-
-AstroException::AstroException(
-    const std::string& msg
-)
-    : std::runtime_error(msg)
-{
-}
-
-//=============================================================================
-// EphemerisException
-//=============================================================================
-
-EphemerisException::EphemerisException(
-    const std::string& msg
-)
-    : AstroException(msg)
-{
-}
+namespace astro::core::ephemeris {
 
 //=============================================================================
 // Constructors / Destructor
@@ -157,7 +134,7 @@ Ephemeris::loadedKernels() const
     return m_loadedKernels;
 }
 
-Eigen::Vector3d Ephemeris::getPosition(
+Vector3 Ephemeris::getPosition(
     double jd0,
     double jd1,
     int target,
@@ -187,14 +164,14 @@ Eigen::Vector3d Ephemeris::getPosition(
         );
     }
 
-    return Eigen::Vector3d(
+    return Vector3(
         pv[0],
         pv[1],
         pv[2]
     );
 }
 
-Eigen::Quaterniond Ephemeris::getAttitude(
+Quaternion Ephemeris::getAttitude(
     double jd0,
     double jd1,
     int target
@@ -223,14 +200,14 @@ Eigen::Quaterniond Ephemeris::getAttitude(
         throw EphemerisException(oss.str());
     }
 
-    Eigen::Matrix3d R;
+    Matrix3 R;
 
     R <<
         rotation[0], rotation[1], rotation[2],
         rotation[3], rotation[4], rotation[5],
         rotation[6], rotation[7], rotation[8];
 
-    Eigen::Quaterniond q(R);
+    Quaternion q(R);
 
     q.normalize();
 
@@ -335,4 +312,4 @@ void Ephemeris::moveFrom(
         other.m_orientationUnitFlag;
 }
 
-} // namespace astro
+}}} // namespace astro
