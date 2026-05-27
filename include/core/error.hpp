@@ -46,4 +46,10 @@ public:
         : AstroError("Not implemented: " + msg) {}
 };
 
+class EphemerisException : public AstroException
+{
+public:
+    explicit NotImplementedError(const std::string& msg)
+        : AstroError("Ephemeris error: " + msg) {}
+};
 } // namespace astro::core
