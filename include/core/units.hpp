@@ -10,7 +10,7 @@
 #include <mp-units/math.hpp>
 #include <mp-units/format.hpp>   // std::format support
 
-namespace astro::units {
+namespace astro::core {
 
 // ── Importation sélective des unités courantes ────────────────────────────────
 using namespace mp_units::si::unit_symbols;   // m, kg, s, N, rad, …
@@ -64,4 +64,4 @@ using Accel3    = mp_units::quantity<mp_units::si::metre / (mp_units::si::second
 using Force3    = mp_units::quantity<mp_units::si::newton,
                                      Eigen::Vector3d>;
 
-} // namespace astro::units
+} // namespace astro::core
