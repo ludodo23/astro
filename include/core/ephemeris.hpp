@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace astro::core::ephemeris
+namespace astro::core
 {
 
 class Ephemeris
@@ -109,4 +109,4 @@ private:
     int m_orientationUnitFlag = 0;
 };
 
-}}} // namespace astro
+}} // namespace astro::core
