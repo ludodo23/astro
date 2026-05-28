@@ -2,9 +2,7 @@
 
 #include <astro/core/units.hpp>
 
-namespace astro::core::constants {
-
-using namespace astro::units;
+namespace astro::core {
 
 // ── Mathématiques ─────────────────────────────────────────────────────────────
 inline constexpr double pi      = 3.141592653589793238462643383279502884;
@@ -57,4 +55,4 @@ inline constexpr Duration julian_year   = 31557600.0 * mp_units::si::second; // 
 /// Jour julien de l'époque J2000.0
 inline constexpr double j2000_jd        = 2451545.0;
 
-} // namespace astro::core::constants
+}} // namespace astro::core
