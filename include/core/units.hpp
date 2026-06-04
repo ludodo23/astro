@@ -10,6 +10,8 @@
 #include <mp-units/math.hpp>
 #include <mp-units/format.hpp>   // std::format support
 
+#include "astro/core/types.hpp"
+
 namespace astro::core {
 
 // ── Importation sélective des unités courantes ────────────────────────────────
@@ -45,23 +47,20 @@ using Area     = mp_units::quantity<mp_units::si::square_metre,  double>;
 // ── Quantités vectorielles (Eigen comme type de représentation) ───────────────
 // mp-units accepte n'importe quel type arithmétique comme Rep,
 // y compris Eigen::Vector3d, tant qu'il supporte les opérations requises.
-// La dimension/unité est vérifiée à la compilation ; les calculs Eigen
-// sont exécutés sans surcoût.
 
-#include <Eigen/Core>
 
 /// Vecteur position [m]
 using Position3 = mp_units::quantity<mp_units::si::metre,
-                                     Eigen::Vector3d>;
+                                     Vector3>;
 /// Vecteur vitesse [m/s]
 using Velocity3 = mp_units::quantity<mp_units::si::metre / mp_units::si::second,
-                                     Eigen::Vector3d>;
+                                     Vector3>;
 /// Vecteur accélération [m/s²]
 using Accel3    = mp_units::quantity<mp_units::si::metre / (mp_units::si::second
                                      * mp_units::si::second),
-                                     Eigen::Vector3d>;
+                                     Vector3>;
 /// Vecteur force [N]
 using Force3    = mp_units::quantity<mp_units::si::newton,
-                                     Eigen::Vector3d>;
+                                     Vector3>;
 
 } // namespace astro::core
