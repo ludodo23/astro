@@ -3,8 +3,6 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
-#include "astro/core/units.hpp"
-
 namespace astro::core {
 
 // ── Vecteurs ──────────────────────────────────────────────────────────────────
