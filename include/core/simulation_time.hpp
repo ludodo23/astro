@@ -1,7 +1,7 @@
 #pragma once
 
-#include <astro/core/units.hpp>
-#include <times/times.hpp>
+#include "astro/core/units.hpp"
+#include <time_scale.hpp>
 
 #include <stdexcept>
 
