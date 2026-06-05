@@ -6,6 +6,7 @@
 #include "astro/core/types.hpp"
 #include "astro/core/units.hpp"
 #include "astro/core/frame_registry.hpp"
+#include <time_scales.hpp>
 
 namespace astro::environment {
 
