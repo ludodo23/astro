@@ -33,17 +33,13 @@ public:
         const core::FrameRegistry& frames,
         int frame_id
     ) const override {
-        const auto r_sc = r;
-
-// TODO le cas où frame id n'est pas le même entre body et position passer en paramètre 
-
         const auto r_body =
             frames->position(
                 body_->frameId(),
-                propagation_frame,
+                frame_id,
                 t);
 
-        const auto d = r_sc - r_body;
+        const auto d = r - r_body;
 
         const double norm_d = d.norm();
 
