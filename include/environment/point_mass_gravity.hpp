@@ -23,11 +23,8 @@ namespace astro::environment {
  */
 class PointMassGravity final : public ForceModel {
 public:
-    PointMassGravity(
-        BodyPtr body,
-        std::shared_ptr<astro::frames::FrameRegistry> registry)
-        : ForceModel(std::move(registry)),
-          body_(std::move(body)) {}
+    PointMassGravity(BodyPtr body)
+        : body_(std::move(body)) {}
 
     core::Acceleration3 acceleration(
         const ts::TimePoint& t,
@@ -38,8 +35,10 @@ public:
     ) const override {
         const auto r_sc = r;
 
+// TODO le cas où frame id n'est pas le même entre body et position passer en paramètre 
+
         const auto r_body =
-            registry_->position(
+            frames->position(
                 body_->frameId(),
                 propagation_frame,
                 t);
