@@ -29,13 +29,14 @@ public:
         : ForceModel(std::move(registry)),
           body_(std::move(body)) {}
 
-    astro::core::Vector3 acceleration(
-        double t,
-        const astro::core::Vector6& state,
-        int propagation_frame
-    ) const override
-    {
-        const auto r_sc = state.position();
+    core::Acceleration3 acceleration(
+        const ts::TimePoint& t,
+        const core::Position3& r,
+        const core::Velocity3& v,
+        const core::FrameRegistry& frames,
+        int frame_id
+    ) const override {
+        const auto r_sc = r;
 
         const auto r_body =
             registry_->position(
