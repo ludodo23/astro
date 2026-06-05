@@ -15,18 +15,15 @@ namespace astro::environment {
  */
 class J2Gravity final : public ForceModel {
 public:
-    J2Gravity(
-        BodyPtr body,
-        std::shared_ptr<astro::frames::FrameRegistry> registry)
-        : ForceModel(std::move(registry)),
-          body_(std::move(body)) {}
-
-    astro::core::Vector3 acceleration(
-        double t,
-        const astro::core::Vector6& state,
-        int propagation_frame
-    ) const override
-    {
+    J2Gravity(BodyPtr body)
+        : body_(std::move(body)) {}
+    core::Acceleration3 acceleration(
+        const ts::TimePoint& t,
+        const core::Position3& r,
+        const core::Velocity3& v,
+        const core::FrameRegistry& frames,
+        int frame_id
+    ) const override {
         const auto r_sc = state.position();
 
         // Spacecraft position wrt body in propagation frame
