@@ -3,9 +3,9 @@
 
 #include <memory>
 
-#include "astro/core/vector3.hpp"
-#include "astro/core/vector6.hpp"
-#include "astro/frames/frame_registry.hpp"
+#include "astro/core/types.hpp"
+#include "astro/core/units.hpp"
+#include "astro/core/frame_registry.hpp"
 
 namespace astro::environment {
 
@@ -14,27 +14,24 @@ namespace astro::environment {
  */
 class ForceModel {
 public:
-    explicit ForceModel(
-        std::shared_ptr<astro::frames::FrameRegistry> registry)
-        : registry_(std::move(registry)) {}
-
     virtual ~ForceModel() = default;
 
     /**
-     * @brief Compute acceleration contribution.
+     * @brief Accélération spécifique (F/m)
      *
-     * @param t Current epoch [s]
-     * @param state Cartesian state
-     * @param frame Propagation frame
+     * @param t      temps courant
+     * @param r      position dans le frame de propagation
+     * @param v      vitesse dans le frame de propagation
+     * @param frames  accès aux transformations de repères
+     * @param frame_id frame courant de propagation
      */
-    virtual astro::core::Vector3 acceleration(
-        double t,
-        const astro::core::Vector6& state,
-        int frame
+    virtual core::Acceleration3 acceleration(
+        const ts::TimePoint& t,
+        const core::Position3& r,
+        const core::Velocity3& v,
+        const core::FrameRegistry& frames,
+        int frame_id
     ) const = 0;
-
-protected:
-    std::shared_ptr<astro::frames::FrameRegistry> registry_;
 };
 
 } // namespace astro::environment
