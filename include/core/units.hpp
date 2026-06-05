@@ -56,7 +56,7 @@ using Position3 = mp_units::quantity<mp_units::si::metre,
 using Velocity3 = mp_units::quantity<mp_units::si::metre / mp_units::si::second,
                                      Vector3>;
 /// Vecteur accélération [m/s²]
-using Accel3    = mp_units::quantity<mp_units::si::metre / (mp_units::si::second
+using Acceleration3   = mp_units::quantity<mp_units::si::metre / (mp_units::si::second
                                      * mp_units::si::second),
                                      Vector3>;
 /// Vecteur force [N]
