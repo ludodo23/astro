@@ -119,15 +119,7 @@ struct SimulationTime {
     [[nodiscard]] SimulationTime advanced_by(ts::DeltaTime dt) const noexcept {
         return SimulationTime{t_rel + dt.seconds()};
     }
-    [[nodiscard]] SimulationTime advanced_by(astro::units::Duration dt) const noexcept {
-        return SimulationTime{t_rel + dt.numerical_value_in(mp_units::si::second)};
-    }
 
-    // ── mp-units ──────────────────────────────────────────────────────────────
-
-    [[nodiscard]] astro::units::Duration duration_since_epoch() const noexcept {
-        return t_rel * mp_units::si::second;
-    }
 
     // ── Opérateurs ────────────────────────────────────────────────────────────
 
