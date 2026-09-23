@@ -2,6 +2,7 @@
 #pragma once
 
 #include <memory>
+#include <times.hpp>
 
 #include "astro/core/simulation_time.hpp"
 #include "astro/trajectory/trajectory.hpp"
