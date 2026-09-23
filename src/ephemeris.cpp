@@ -135,13 +135,15 @@ Ephemeris::loadedKernels() const
 }
 
 Vector3 Ephemeris::getPosition(
-    double jd0,
-    double jd1,
+    const ts::TimePoint & t,
     int target,
     int center
 ) const
 {
     ensureLoaded();
+    auto mjd = t.mjd_tt(); // TODO récupérer le bon temps via calceph
+    double jd0 = mjd.jd0;
+    double jd1 = mjd.jd1;
 
     double pv[6] = {0.0};
 
@@ -172,12 +174,15 @@ Vector3 Ephemeris::getPosition(
 }
 
 Quaternion Ephemeris::getAttitude(
-    double jd0,
-    double jd1,
+    const ts::TimePoint & t,
     int target
 ) const
 {
     ensureLoaded();
+    auto mjd = t.mjd_tt(); // TODO récupérer le bon temps via calceph
+    double jd0 = mjd.jd0;
+    double jd1 = mjd.jd1;
+
 
     double rotation[9] = {0.0};
 
