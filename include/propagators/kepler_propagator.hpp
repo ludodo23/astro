@@ -3,7 +3,6 @@ public:
 
     KeplerPropagator(
         orbit::Cartesian<double> state0,
-        double mu,
         int frame_id
     );
 
@@ -18,6 +17,5 @@ public:
 private:
 
     orbit::Cartesian<double> state0_;
-    double mu_;
     int frame_id_;
 };
