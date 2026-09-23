@@ -4,7 +4,7 @@
 
 #include <vector>
 
-namespace astro {
+namespace astro::trajectory {
 
 class SampledTrajectory final : public Trajectory {
 public:
