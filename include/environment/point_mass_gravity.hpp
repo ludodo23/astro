@@ -4,7 +4,7 @@
 #include <cmath>
 
 #include "body.hpp"
-#include "force_model.hpp"
+#include "astro/environment/force_model.hpp"
 
 namespace astro::environment {
 

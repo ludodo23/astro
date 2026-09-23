@@ -4,9 +4,9 @@
 #include <cmath>
 #include <memory>
 
-#include "atmosphere_model.hpp"
+#include "astro/environment/atmosphere_model.hpp"
 #include "body.hpp"
-#include "force_model.hpp"
+#include "astro/environment/force_model.hpp"
 
 namespace astro::environment {
 

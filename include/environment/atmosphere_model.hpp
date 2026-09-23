@@ -1,7 +1,7 @@
 // include/astro/environment/atmosphere_model.hpp
 #pragma once
 
-#include "astro/core/vector3.hpp"
+#include "astro/core/types.hpp"
 
 namespace astro::environment {
 
@@ -16,10 +16,12 @@ public:
 
     /**
      * @brief Atmospheric density [kg/m^3]
+     * 
+     * @param r_bf Position in body-fixed frame [m]
+     * @return Density [kg/m^3]
      */
     virtual double density(
-        double t,
-        const astro::core::Vector3& r_bf
+        const core::Vector3& r_bf
     ) const = 0;
 };
 

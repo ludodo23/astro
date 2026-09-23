@@ -1,11 +1,15 @@
+#include "astro/propagators/propagator.hpp"
+
+namespace astro::propagation {
+
 template<typename Method>
 class CowellPropagator final : public Propagator {
 public:
 
     CowellPropagator(
         orbit::Cartesian<double> state0,
-        core::SimulationTime epoch,
-        int frame_id,
+        ts::TimePoint epoch,
+        core::FrameId frame_id,
         std::shared_ptr<core::FrameRegistry> frames,
         std::vector<std::shared_ptr<const dynamics::ForceModel>> forces,
         Method method,
@@ -14,18 +18,14 @@ public:
 
     std::unique_ptr<trajectory::Trajectory>
     propagate(
-        const core::SimulationTime& start,
-        const core::SimulationTime& end
+        const ts::TimePoint& start,
+        const ts::TimePoint& end
     ) const override;
-
-    int frame_id() const override;
 
 private:
 
     orbit::Cartesian<double> state0_;
-    core::SimulationTime epoch_;
-
-    int frame_id_;
+    ts::TimePoint epoch_;
 
     std::shared_ptr<core::FrameRegistry> frames_;
 
@@ -34,3 +34,5 @@ private:
     Method method_;
     ode::Options options_;
 };
+
+} // namespace astro::propagation

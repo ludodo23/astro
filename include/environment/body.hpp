@@ -19,7 +19,7 @@ public:
     /**
      * @brief Frame attached to the body center.
      */
-    virtual int frameId() const = 0;
+    virtual core::FrameId frameId() const = 0;
 
     /**
      * @brief Gravitational parameter [m^3/s^2]

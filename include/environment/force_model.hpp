@@ -4,7 +4,6 @@
 #include <memory>
 
 #include "astro/core/types.hpp"
-#include "astro/core/units.hpp"
 #include "astro/core/frame_registry.hpp"
 #include <time_scales.hpp>
 
@@ -28,10 +27,10 @@ public:
      */
     virtual core::Acceleration3 acceleration(
         const ts::TimePoint& t,
-        const core::Position3& r,
-        const core::Velocity3& v,
+        const core::Vector3& r,
+        const core::Vector3& v,
         const core::FrameRegistry& frames,
-        int frame_id
+        core::FrameId frame_id
     ) const = 0;
 };
 

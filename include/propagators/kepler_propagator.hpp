@@ -1,21 +1,27 @@
+#pragma once
+
+#include "astro/propagators/propagator.hpp"
+
+namespace astro::propagation {
+
 class KeplerPropagator final : public Propagator {
 public:
 
     KeplerPropagator(
         orbit::Cartesian<double> state0,
-        int frame_id
+        ts::TimePoint epoch,
+        core::FrameId frame_id
     );
 
     std::unique_ptr<trajectory::Trajectory>
     propagate(
-        const core::SimulationTime& start,
-        const core::SimulationTime& end
+        const ts::TimePoint& start,
+        const ts::TimePoint& end
     ) const override;
 
-    int frame_id() const override;
-
 private:
+    orbit::Cartesian<double> _state0;
+    ts::TimePoint _epoch;
 
-    orbit::Cartesian<double> state0_;
-    int frame_id_;
 };
+} // namespace astro::propagation

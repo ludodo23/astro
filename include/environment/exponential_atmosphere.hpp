@@ -3,7 +3,7 @@
 
 #include <cmath>
 
-#include "atmosphere_model.hpp"
+#include "astro/environment/atmosphere_model.hpp"
 
 namespace astro::environment {
 

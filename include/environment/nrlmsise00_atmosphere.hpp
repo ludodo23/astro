@@ -1,7 +1,7 @@
 // include/astro/environment/nrlmsise00_atmosphere.hpp
 #pragma once
 
-#include "atmosphere_model.hpp"
+#include "astro/environment/atmosphere_model.hpp"
 
 namespace astro::environment {
 

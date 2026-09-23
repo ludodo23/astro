@@ -18,6 +18,8 @@
 
 namespace astro::core {
 
+using FrameId = std::string_view;
+
 class FrameRegistry {
 public:
     using Graph = frames::FrameGraph<frames::EigenBackend>;
