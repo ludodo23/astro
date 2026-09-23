@@ -2,7 +2,7 @@
 
 #include "astro/trajectory/trajectory.hpp"
 
-namespace astro {
+namespace astro::trajectory {
 
 class KeplerianTrajectory final : public Trajectory {
 public:
