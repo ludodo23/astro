@@ -2,6 +2,7 @@
 
 #include "astro/core/types.hpp"
 #include "astro/core/error.hpp"
+#include "astro/core/frame_registry.hpp"
 
 #include <time_scales.hpp>
 #include <orbital_elements.hpp>
@@ -17,11 +18,6 @@ using StateVector = core::Vector6;
 
 // Forward declarations
 class FrameRegistry;
-
-/// Identifiant d'un repère enregistré dans le FrameRegistry.
-///
-/// Le type réel peut être remplacé par celui utilisé par FrameRegistry.
-using FrameId = std::string;
 
 
 /**
@@ -39,7 +35,7 @@ public:
 
     /// Reference frame in which the trajectory is expressed.
     [[nodiscard]]
-    virtual FrameId frame() const = 0;
+    virtual core::FrameId frame() const = 0;
 
     /// State at an absolute time.
     [[nodiscard]]
@@ -74,7 +70,7 @@ public:
      */
     [[nodiscard]]
     virtual std::unique_ptr<Trajectory>
-    transform_to(FrameId target) const = 0;
+    transform_to(core::FrameId target) const = 0;
 
     /**
      * @brief Sample the trajectory at several times.
