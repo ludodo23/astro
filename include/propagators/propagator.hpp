@@ -3,7 +3,6 @@
 #include <memory>
 #include <times.hpp>
 
-#include "astro/core/simulation_time.hpp"
 #include "astro/trajectory/trajectory.hpp"
 #include "astro/core/frame_registry.hpp"
 
