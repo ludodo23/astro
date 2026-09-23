@@ -142,8 +142,8 @@ Vector3 Ephemeris::getPosition(
 {
     ensureLoaded();
     auto mjd = t.mjd_tt(); // TODO récupérer le bon temps via calceph
-    double jd0 = mjd.jd0;
-    double jd1 = mjd.jd1;
+    double jd0 = mjd.jd1;
+    double jd1 = mjd.jd2;
 
     double pv[6] = {0.0};
 
@@ -180,8 +180,8 @@ Quaternion Ephemeris::getAttitude(
 {
     ensureLoaded();
     auto mjd = t.mjd_tt(); // TODO récupérer le bon temps via calceph
-    double jd0 = mjd.jd0;
-    double jd1 = mjd.jd1;
+    double jd0 = mjd.jd1;
+    double jd1 = mjd.jd2;
 
 
     double rotation[9] = {0.0};
