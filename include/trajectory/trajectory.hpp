@@ -11,7 +11,7 @@
 #include <span>
 #include <vector>
 
-namespace astro {
+namespace astro::trajectory {
 
 using StateVector = core::Vector6;
 
