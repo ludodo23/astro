@@ -1,6 +1,7 @@
 #pragma once
 
 #include <calceph.h>
+#include <time_scales.hpp>
 
 #include "astro/core/error.hpp"
 #include "astro/core/types.hpp"
@@ -64,15 +65,13 @@ public:
 public:
 
     Vector3 getPosition(
-        double jd0,
-        double jd1,
+        const ts::TimePoint & t,
         int target,
         int center = 1
     ) const;
 
     Quaternion getAttitude(
-        double jd0,
-        double jd1,
+        const ts::TimePoint & t,
         int target
     ) const;
 
