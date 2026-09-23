@@ -2,7 +2,7 @@
 
 #include "astro/trajectory/trajectory.hpp"
 
-namespace astro {
+namespace astro::trajectory {
 
 class Ephemeris;
 
@@ -10,8 +10,7 @@ class EphemerisTrajectory final : public Trajectory {
 public:
     EphemerisTrajectory(
         const Ephemeris& ephemeris,
-        BodyId body,
-        FrameId frame);
+        BodyId body);
 
     [[nodiscard]]
     FrameId frame() const override;
