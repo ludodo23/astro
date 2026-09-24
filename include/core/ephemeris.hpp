@@ -1,13 +1,13 @@
 #pragma once
 
 #include <calceph.h>
-#include <time_scales.hpp>
-
-#include "astro/core/error.hpp"
-#include "astro/core/types.hpp"
+#include <time_scale.hpp>
 
 #include <string>
 #include <vector>
+
+#include "astro/core/error.hpp"
+#include "astro/core/types.hpp"
 
 namespace astro::core
 {
@@ -15,12 +15,6 @@ namespace astro::core
 class Ephemeris
 {
 public:
-
-    enum class TimeScale {
-        TDB,
-        TCB
-    };
-
     enum class DistanceUnit
     {
         Meter,
@@ -34,7 +28,11 @@ public:
         Day
     };
 
-public:
+    enum class TimeScale
+    {
+        TDB,
+        TCB
+    };
 
     Ephemeris();
 
@@ -50,41 +48,44 @@ public:
     Ephemeris(Ephemeris&& other) noexcept;
     Ephemeris& operator=(Ephemeris&& other) noexcept;
 
-public:
-
     void loadKernels(
         const std::vector<std::string>& kernels
     );
 
-    bool isLoaded() const;
+    bool isLoaded() const noexcept;
 
-    void setDistanceUnit(DistanceUnit unit);
-    void setTimeUnit(TimeUnit unit);
+    void setDistanceUnit(
+        DistanceUnit unit
+    );
 
-    DistanceUnit getDistanceUnit() const;
-    TimeUnit getTimeUnit() const;
+    void setTimeUnit(
+        TimeUnit unit
+    );
+
+    DistanceUnit getDistanceUnit() const noexcept;
+
+    TimeUnit getTimeUnit() const noexcept;
+
+    TimeScale getTimeScale() const noexcept;
 
     const std::vector<std::string>&
-    loadedKernels() const;
-
-public:
+    loadedKernels() const noexcept;
 
     Vector3 getPosition(
-        const ts::TimePoint & t,
+        const ts::TimePoint& time,
         int target,
         int center = 1
     ) const;
 
     Quaternion getAttitude(
-        const ts::TimePoint & t,
+        const ts::TimePoint& time,
         int target
     ) const;
 
-TimeScale timeScale() const noexcept {
-    return m_timeScale;
-}
-
 private:
+    ts::ModifiedJulianDate toMjd(
+        const ts::TimePoint& time
+    ) const noexcept;
 
     void ensureLoaded() const;
 
@@ -99,24 +100,11 @@ private:
 
     void close();
 
-    void moveFrom(Ephemeris&& other);
-ts::ModifiedJulianDate to_mjd(
-    const ts::TimePoint& time
-) const noexcept
-{
-    switch (m_timeScale) {
-    case TimeScale::TDB:
-        return time.mjd_tdb();
-
-    case TimeScale::TCB:
-        return time.mjd_tcb();
-    }
-
-    return time.mjd_tdb();
-}
+    void moveFrom(
+        Ephemeris&& other
+    );
 
 private:
-
     t_calcephbin* m_calceph = nullptr;
 
     std::vector<std::string> m_loadedKernels;
@@ -127,8 +115,12 @@ private:
     TimeUnit m_timeUnit =
         TimeUnit::Second;
 
+    TimeScale m_timeScale =
+        TimeScale::TDB;
+
     int m_positionUnitFlag = 0;
+
     int m_orientationUnitFlag = 0;
 };
 
-}} // namespace astro::core
+} // namespace astro::core
