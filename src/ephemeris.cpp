@@ -3,13 +3,15 @@
 #include <sstream>
 #include <utility>
 
-namespace astro::core::ephemeris {
+namespace astro::core
+{
 
 //=============================================================================
 // Constructors / Destructor
 //=============================================================================
 
 Ephemeris::Ephemeris() = default;
+
 
 Ephemeris::Ephemeris(
     const std::vector<std::string>& kernels
@@ -18,10 +20,12 @@ Ephemeris::Ephemeris(
     loadKernels(kernels);
 }
 
+
 Ephemeris::~Ephemeris()
 {
     close();
 }
+
 
 Ephemeris::Ephemeris(
     Ephemeris&& other
@@ -29,6 +33,7 @@ Ephemeris::Ephemeris(
 {
     moveFrom(std::move(other));
 }
+
 
 Ephemeris&
 Ephemeris::operator=(
@@ -43,6 +48,7 @@ Ephemeris::operator=(
 
     return *this;
 }
+
 
 //=============================================================================
 // Public API
@@ -64,9 +70,9 @@ void Ephemeris::loadKernels(
     std::vector<const char*> filenames;
     filenames.reserve(kernels.size());
 
-    for (const auto& k : kernels)
+    for (const auto& kernel : kernels)
     {
-        filenames.push_back(k.c_str());
+        filenames.push_back(kernel.c_str());
     }
 
     m_calceph = calceph_open_array(
@@ -90,15 +96,41 @@ void Ephemeris::loadKernels(
         );
     }
 
+    // CALCEPH returns:
+    //   1 -> TDB
+    //   2 -> TCB
+    const int timescale =
+        calceph_gettimescale(m_calceph);
+
+    switch (timescale)
+    {
+        case 1:
+            m_timeScale = TimeScale::TDB;
+            break;
+
+        case 2:
+            m_timeScale = TimeScale::TCB;
+            break;
+
+        default:
+            close();
+
+            throw EphemerisException(
+                "Unable to determine CALCEPH time scale."
+            );
+    }
+
     m_loadedKernels = kernels;
 
     updateUnits();
 }
 
-bool Ephemeris::isLoaded() const
+
+bool Ephemeris::isLoaded() const noexcept
 {
     return m_calceph != nullptr;
 }
+
 
 void Ephemeris::setDistanceUnit(
     DistanceUnit unit
@@ -108,6 +140,7 @@ void Ephemeris::setDistanceUnit(
     updateUnits();
 }
 
+
 void Ephemeris::setTimeUnit(
     TimeUnit unit
 )
@@ -116,34 +149,51 @@ void Ephemeris::setTimeUnit(
     updateUnits();
 }
 
+
 Ephemeris::DistanceUnit
-Ephemeris::getDistanceUnit() const
+Ephemeris::getDistanceUnit() const noexcept
 {
     return m_distanceUnit;
 }
 
+
 Ephemeris::TimeUnit
-Ephemeris::getTimeUnit() const
+Ephemeris::getTimeUnit() const noexcept
 {
     return m_timeUnit;
 }
 
+
+Ephemeris::TimeScale
+Ephemeris::getTimeScale() const noexcept
+{
+    return m_timeScale;
+}
+
+
 const std::vector<std::string>&
-Ephemeris::loadedKernels() const
+Ephemeris::loadedKernels() const noexcept
 {
     return m_loadedKernels;
 }
 
+
+//=============================================================================
+// Ephemeris queries
+//=============================================================================
+
 Vector3 Ephemeris::getPosition(
-    const ts::TimePoint & t,
+    const ts::TimePoint& time,
     int target,
     int center
 ) const
 {
     ensureLoaded();
-    auto mjd = t.mjd_tt(); // TODO récupérer le bon temps via calceph
-    double jd0 = mjd.jd1;
-    double jd1 = mjd.jd2;
+
+    const auto mjd = toMjd(time);
+
+    const double jd0 = mjd.jd1;
+    const double jd1 = mjd.jd2;
 
     double pv[6] = {0.0};
 
@@ -173,16 +223,18 @@ Vector3 Ephemeris::getPosition(
     );
 }
 
+
 Quaternion Ephemeris::getAttitude(
-    const ts::TimePoint & t,
+    const ts::TimePoint& time,
     int target
 ) const
 {
     ensureLoaded();
-    auto mjd = t.mjd_tt(); // TODO récupérer le bon temps via calceph
-    double jd0 = mjd.jd1;
-    double jd1 = mjd.jd2;
 
+    const auto mjd = toMjd(time);
+
+    const double jd0 = mjd.jd1;
+    const double jd1 = mjd.jd2;
 
     double rotation[9] = {0.0};
 
@@ -219,9 +271,29 @@ Quaternion Ephemeris::getAttitude(
     return q;
 }
 
+
 //=============================================================================
 // Private
 //=============================================================================
+
+ts::ModifiedJulianDate
+Ephemeris::toMjd(
+    const ts::TimePoint& time
+) const noexcept
+{
+    switch (m_timeScale)
+    {
+        case TimeScale::TDB:
+            return time.mjd_tdb();
+
+        case TimeScale::TCB:
+            return time.mjd_tcb();
+    }
+
+    // m_timeScale can only contain TDB or TCB.
+    return time.mjd_tdb();
+}
+
 
 void Ephemeris::ensureLoaded() const
 {
@@ -232,6 +304,7 @@ void Ephemeris::ensureLoaded() const
         );
     }
 }
+
 
 void Ephemeris::updateUnits()
 {
@@ -266,6 +339,7 @@ void Ephemeris::updateUnits()
     m_orientationUnitFlag = m_positionUnitFlag;
 }
 
+
 [[noreturn]]
 void Ephemeris::throwComputationError(
     const std::string& msg,
@@ -283,6 +357,7 @@ void Ephemeris::throwComputationError(
     throw EphemerisException(oss.str());
 }
 
+
 void Ephemeris::close()
 {
     if (m_calceph != nullptr)
@@ -292,7 +367,10 @@ void Ephemeris::close()
     }
 
     m_loadedKernels.clear();
+
+    m_timeScale = TimeScale::TDB;
 }
+
 
 void Ephemeris::moveFrom(
     Ephemeris&& other
@@ -310,6 +388,9 @@ void Ephemeris::moveFrom(
     m_timeUnit =
         other.m_timeUnit;
 
+    m_timeScale =
+        other.m_timeScale;
+
     m_positionUnitFlag =
         other.m_positionUnitFlag;
 
@@ -317,4 +398,4 @@ void Ephemeris::moveFrom(
         other.m_orientationUnitFlag;
 }
 
-}}} // namespace astro
+} // namespace astro::core
