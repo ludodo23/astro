@@ -16,70 +16,43 @@ template <typename Backend>
 class BEphemerisTranslation
 {
 public:
-
-    using Vec3 = typename Backend::Vector3;
-
-public:
-
-    BEphemerisTranslation() = delete;
-
     BEphemerisTranslation(
         const astro::core::Ephemeris& ephemeris,
+        const ts::TimePoint& epoch,
         int target,
-        int center,
-        double jd0,
-        double jd1
-    )
+        int center)
         : m_ephemeris(&ephemeris),
+          m_epoch(epoch),
           m_target(target),
-          m_center(center),
-          m_jd0(jd0),
-          m_jd1(jd1)
+          m_center(center)
     {
     }
 
     Vec3 operator()(
         double t,
-        const FrameGraph<Backend>& /* graph */
-    ) const
+        const FrameGraph<Backend>&) const
     {
-        /*
-         * FrameGraph time is expressed in seconds from the
-         * reference epoch.
-         *
-         * CALCEPH expects a Julian Date split into two parts.
-         */
-        const double jd = t / 86400.0;
-
-        const double jd0 = m_jd0 + jd;
-        const double jd1 = m_jd1;
+        const auto time =
+            m_epoch + ts::DeltaTime::from_seconds(t);
 
         const auto position =
             m_ephemeris->getPosition(
-                jd0,
-                jd1,
+                time,
                 m_target,
-                m_center
-            );
+                m_center);
 
         return Backend::vec_from_xyz(
             position.x(),
             position.y(),
-            position.z()
-        );
+            position.z());
     }
 
 private:
-
     const astro::core::Ephemeris* m_ephemeris;
-
+    ts::TimePoint m_epoch;
     int m_target;
     int m_center;
-
-    double m_jd0;
-    double m_jd1;
 };
-
 
 // ============================================================================
 // Ephemeris Rotation
@@ -97,15 +70,13 @@ public:
     BEphemerisRotation() = delete;
 
     BEphemerisRotation(
-        const astro::core::Ephemeris& ephemeris,
+        const ts::TimePoint& epoch,
         int target,
-        double jd0,
-        double jd1
-    )
+        int center)
         : m_ephemeris(&ephemeris),
+          m_epoch(epoch),
           m_target(target),
-          m_jd0(jd0),
-          m_jd1(jd1)
+          m_center(center)
     {
     }
 
@@ -114,26 +85,27 @@ public:
         const FrameGraph<Backend>& /* graph */
     ) const
     {
-        const double jd = t / 86400.0;
+        const auto time =
+            m_epoch + ts::DeltaTime::from_seconds(t);
 
-        const double jd0 = m_jd0 + jd;
-        const double jd1 = m_jd1;
-
-        return m_ephemeris->getAttitude(
-            jd0,
-            jd1,
+        auto q_target_root = m_ephemeris->getAttitude(
+            time,
             m_target
         );
+         auto q_center_root = m_ephemeris->getAttitude(
+            time,
+            m_center
+        );
+
+        return q_target_root * q_center_root.conjugate();
     }
 
 private:
 
     const astro::core::Ephemeris* m_ephemeris;
-
+    ts::TimePoint m_epoch;
     int m_target;
-
-    double m_jd0;
-    double m_jd1;
+    int m_center;
 };
 
 
