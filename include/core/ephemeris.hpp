@@ -16,6 +16,11 @@ class Ephemeris
 {
 public:
 
+    enum class TimeScale {
+        TDB,
+        TCB
+    };
+
     enum class DistanceUnit
     {
         Meter,
@@ -75,6 +80,10 @@ public:
         int target
     ) const;
 
+TimeScale timeScale() const noexcept {
+    return m_timeScale;
+}
+
 private:
 
     void ensureLoaded() const;
@@ -91,6 +100,20 @@ private:
     void close();
 
     void moveFrom(Ephemeris&& other);
+ts::ModifiedJulianDate to_mjd(
+    const ts::TimePoint& time
+) const noexcept
+{
+    switch (m_timeScale) {
+    case TimeScale::TDB:
+        return time.mjd_tdb();
+
+    case TimeScale::TCB:
+        return time.mjd_tcb();
+    }
+
+    return time.mjd_tdb();
+}
 
 private:
 
