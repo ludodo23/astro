@@ -5,83 +5,43 @@
 #include <string_view>
 #include <unordered_map>
 #include <utility>
-#include <vector>
+
+#include <time_scale.hpp>
+
+#include "frames.hpp"
 
 #include "astro/core/body_registry.hpp"
 #include "astro/core/ephemeris.hpp"
 #include "astro/core/error.hpp"
 #include "astro/core/types.hpp"
 
-#include "frames.hpp"
-#include "astro/frames/ephemeris_rotation.hpp"
-#include "astro/frames/ephemeris_translation.hpp"
+#include "astro/frames/ephemeris_strategies.hpp"
 
-namespace astro::core {
+namespace astro::core
+{
 
-using FrameId = std::string_view;
-
-class FrameRegistry {
+class FrameRegistry
+{
 public:
-    using Graph = frames::FrameGraph<frames::EigenBackend>;
+    inline static constexpr std::string_view ICRF = "ICRF";
+    inline static constexpr std::string_view GCRF = "GCRF";
 
-    using Vector3 = core::Vector3;
-    using Quaternion = core::Quaternion;
-
-    // ---------------------------------------------------------------------
-    // Standard frame names
-    // ---------------------------------------------------------------------
-
-    inline static constexpr std::string_view ICRF =
-        "ICRF";
-
-    inline static constexpr std::string_view GCRF =
-        "GCRF";
-
-    inline static constexpr std::string_view IAU_SUN =
-        "IAU_SUN";
-
-    inline static constexpr std::string_view IAU_MERCURY =
-        "IAU_MERCURY";
-
-    inline static constexpr std::string_view IAU_VENUS =
-        "IAU_VENUS";
-
-    inline static constexpr std::string_view IAU_EARTH =
-        "IAU_EARTH";
-
-    inline static constexpr std::string_view IAU_MOON =
-        "IAU_MOON";
-
-    inline static constexpr std::string_view IAU_MARS =
-        "IAU_MARS";
-
-    inline static constexpr std::string_view IAU_JUPITER =
-        "IAU_JUPITER";
-
-    inline static constexpr std::string_view IAU_SATURN =
-        "IAU_SATURN";
-
-    inline static constexpr std::string_view IAU_URANUS =
-        "IAU_URANUS";
-
-    inline static constexpr std::string_view IAU_NEPTUNE =
-        "IAU_NEPTUNE";
-
-    // ---------------------------------------------------------------------
-    // Construction
-    // ---------------------------------------------------------------------
+    inline static constexpr std::string_view IAU_SUN = "IAU_SUN";
+    inline static constexpr std::string_view IAU_MERCURY = "IAU_MERCURY";
+    inline static constexpr std::string_view IAU_VENUS = "IAU_VENUS";
+    inline static constexpr std::string_view IAU_EARTH = "IAU_EARTH";
+    inline static constexpr std::string_view IAU_MOON = "IAU_MOON";
+    inline static constexpr std::string_view IAU_MARS = "IAU_MARS";
+    inline static constexpr std::string_view IAU_JUPITER = "IAU_JUPITER";
+    inline static constexpr std::string_view IAU_SATURN = "IAU_SATURN";
+    inline static constexpr std::string_view IAU_URANUS = "IAU_URANUS";
+    inline static constexpr std::string_view IAU_NEPTUNE = "IAU_NEPTUNE";
 
     FrameRegistry(
         BodyRegistry& bodies,
         Ephemeris& ephemeris,
-        std::string root
-    );
-
-    FrameRegistry(
-        BodyRegistry& bodies,
-        Ephemeris& ephemeris,
-        std::string root,
-        const Body& root_body
+        const Body& root_body,
+        const ts::TimePoint& epoch
     );
 
     ~FrameRegistry();
@@ -89,20 +49,13 @@ public:
     FrameRegistry(const FrameRegistry&) = delete;
     FrameRegistry& operator=(const FrameRegistry&) = delete;
 
-    FrameRegistry(FrameRegistry&&) noexcept;
-    FrameRegistry& operator=(FrameRegistry&&) noexcept;
+    FrameRegistry(FrameRegistry&& other) noexcept;
+    FrameRegistry& operator=(FrameRegistry&& other) noexcept;
 
-    // ---------------------------------------------------------------------
-    // Frame creation
-    // ---------------------------------------------------------------------
-
-    /*
-     * Add an arbitrary frame.
+    /**
+     * Add a generic frame below an existing frame.
      *
-     * Rotation and Translation are the strategies expected by FrameGraph.
-     *
-     * This is the generic entry point used for custom frames, e.g.
-     * KeplerianTranslation, ConstantRotation, etc.
+     * The frame is not associated with a celestial body.
      */
     template<typename Rotation, typename Translation>
     void add_frame(
@@ -112,272 +65,191 @@ public:
         Translation translation
     );
 
-    /*
-     * Add the canonical body-fixed frame associated with a Body.
+    /**
+     * Add the canonical frame associated with a body.
      *
-     * The frame name comes from body.frame.
+     * The parent must itself be a body frame.
      *
-     * The translation is an EphemerisTranslation.
-     * The rotation is an EphemerisRotation.
+     * The resulting frame uses the ephemeris position and attitude
+     * of the body with respect to its parent body.
      */
     void add_body_frame(
         const Body& body,
         std::string_view parent
     );
 
-    // ---------------------------------------------------------------------
-    // Evaluation
-    // ---------------------------------------------------------------------
+    /**
+     * Update all frame transformations at the specified absolute time.
+     */
+    void update(
+        const ts::TimePoint& time
+    );
 
-    void update(double t);
+    /**
+     * Epoch used as numerical origin for FrameGraph time.
+     */
+    const ts::TimePoint& epoch() const noexcept;
 
-    Vector3 position(
-        std::string_view frame,
-        std::string_view reference
-    ) const;
-
-    Quaternion attitude(
-        std::string_view frame,
-        std::string_view reference
-    ) const;
-
-    // ---------------------------------------------------------------------
-    // Information
-    // ---------------------------------------------------------------------
-
+    /**
+     * Check whether a named frame exists.
+     */
     bool contains(
         std::string_view name
     ) const noexcept;
 
-    bool is_body_frame(
+    /**
+     * Get the internal FrameGraph ID associated with a public name.
+     */
+    int id(
         std::string_view name
-    ) const noexcept;
-
-    const Body& body(
-        std::string_view frame
     ) const;
 
+    /**
+     * Get the public name associated with an internal FrameGraph ID.
+     */
+    std::string_view name(
+        int id
+    ) const;
+
+    /**
+     * ID of the root frame.
+     */
+    int root_id() const noexcept;
+
+    /**
+     * Public name of the root frame.
+     */
     std::string_view root() const noexcept;
 
-    std::string_view parent(
+    /**
+     * Position of `from` with respect to `to`.
+     */
+    Vector3 position(
+        std::string_view from,
+        std::string_view to
+    ) const;
+
+    /**
+     * Position of `from` with respect to `to`.
+     *
+     * Integer overload intended for numerical loops.
+     */
+    Vector3 position(
+        int from,
+        int to
+    ) const;
+
+    /**
+     * Attitude of `from` with respect to `to`.
+     */
+    Quaternion attitude(
+        std::string_view from,
+        std::string_view to
+    ) const;
+
+    /**
+     * Attitude of `from` with respect to `to`.
+     *
+     * Integer overload intended for numerical loops.
+     */
+    Quaternion attitude(
+        int from,
+        int to
+    ) const;
+
+    /**
+     * Position of a frame with respect to its parent/root graph frame,
+     * according to the FrameGraph API.
+     */
+    Vector3 get_position(
         std::string_view frame
     ) const;
 
-    std::vector<std::string> children(
+    /**
+     * Position overload intended for numerical loops.
+     */
+    Vector3 get_position(
+        int frame
+    ) const;
+
+    /**
+     * Rotation of a frame with respect to its parent/root graph frame,
+     * according to the FrameGraph API.
+     */
+    Quaternion get_rotation(
         std::string_view frame
+    ) const;
+
+    /**
+     * Rotation overload intended for numerical loops.
+     */
+    Quaternion get_rotation(
+        int frame
     ) const;
 
 private:
-    /*
-     * FrameInfo deliberately contains the internal FrameGraph ID.
-     *
-     * This structure is private: FrameGraph IDs never leak through the
-     * public FrameRegistry API.
-     */
-    struct FrameInfo {
-        int graph_id = 0;
+    using Graph = frames::FrameGraph<frames::EigenBackend>;
 
-        /*
-         * Empty when the frame is not associated with a celestial body.
-         *
-         * We store the body name rather than a Body* because BodyRegistry
-         * is mutable and may reallocate its internal storage.
-         */
-        std::string body;
+    struct FrameInfo
+    {
+        bool is_body = false;
+        int calceph_id = 0;
     };
 
     BodyRegistry& bodies_;
     Ephemeris& ephemeris_;
 
     /*
-     * FrameGraph is an implementation detail of FrameRegistry.
+     * FrameGraph remains an implementation detail.
+     *
+     * FrameGraph owns the actual numerical frame IDs.
      */
     std::unique_ptr<Graph> graph_;
 
     /*
-     * Public name of the root frame.
+     * Public root name.
+     *
+     * The root itself is always a body frame.
      */
     std::string root_name_;
 
     /*
-     * Public frame name -> internal FrameGraph information.
+     * Absolute epoch corresponding to FrameGraph numerical time T = 0.
      */
-    std::unordered_map<std::string, FrameInfo> frames_;
+    ts::TimePoint epoch_;
 
     /*
-     * Internal FrameGraph ID -> public frame name.
-     *
-     * Required to translate FrameGraph parent/children results back into
-     * public frame names.
+     * Public frame name -> FrameGraph ID.
+     */
+    std::unordered_map<std::string, int> ids_;
+
+    /*
+     * FrameGraph ID -> public frame name.
      */
     std::unordered_map<int, std::string> names_;
 
-    FrameInfo& find(
-        std::string_view name
-    );
+    /*
+     * FrameGraph ID -> frame metadata.
+     */
+    std::unordered_map<int, FrameInfo> frames_;
 
-    const FrameInfo& find(
+    int find_id(
         std::string_view name
     ) const;
 
-    std::string_view name_from_id(
+    const FrameInfo& find(
         int id
+    ) const;
+
+    FrameInfo& find(
+        int id
+    );
+
+    void validate_new_name(
+        std::string_view name
     ) const;
 };
 
-
-// ============================================================================
-// Construction
-// ============================================================================
-
-inline FrameRegistry::FrameRegistry(
-    BodyRegistry& bodies,
-    Ephemeris& ephemeris,
-    std::string root
-)
-    : bodies_(bodies),
-      ephemeris_(ephemeris),
-      graph_(std::make_unique<Graph>()),
-      root_name_(std::move(root))
-{
-    if (root_name_.empty()) {
-        throw DomainError(
-            "Root frame name cannot be empty"
-        );
-    }
-
-    FrameInfo root_info;
-    root_info.graph_id = 0;
-
-    frames_.emplace(
-        root_name_,
-        std::move(root_info)
-    );
-
-    names_.emplace(
-        0,
-        root_name_
-    );
-}
-
-
-inline FrameRegistry::FrameRegistry(
-    BodyRegistry& bodies,
-    Ephemeris& ephemeris,
-    std::string root,
-    const Body& root_body
-)
-    : bodies_(bodies),
-      ephemeris_(ephemeris),
-      graph_(std::make_unique<Graph>()),
-      root_name_(std::move(root))
-{
-    if (root_name_.empty()) {
-        throw DomainError(
-            "Root frame name cannot be empty"
-        );
-    }
-
-    if (!bodies_.contains(root_body.name)) {
-        throw DomainError(
-            "Root body is not registered: "
-            + root_body.name
-        );
-    }
-
-    FrameInfo root_info;
-    root_info.graph_id = 0;
-    root_info.body = root_body.name;
-
-    frames_.emplace(
-        root_name_,
-        std::move(root_info)
-    );
-
-    names_.emplace(
-        0,
-        root_name_
-    );
-}
-
-
-inline FrameRegistry::~FrameRegistry() = default;
-
-
-inline FrameRegistry::FrameRegistry(
-    FrameRegistry&&
-) noexcept = default;
-
-
-inline FrameRegistry& FrameRegistry::operator=(
-    FrameRegistry&&
-) noexcept = default;
-
-
-// ============================================================================
-// Internal lookup
-// ============================================================================
-
-inline FrameRegistry::FrameInfo&
-FrameRegistry::find(
-    std::string_view name
-)
-{
-    auto it = frames_.find(
-        std::string{name}
-    );
-
-    if (it == frames_.end()) {
-        throw DomainError(
-            "Unknown frame: "
-            + std::string{name}
-        );
-    }
-
-    return it->second;
-}
-
-
-inline const FrameRegistry::FrameInfo&
-FrameRegistry::find(
-    std::string_view name
-) const
-{
-    auto it = frames_.find(
-        std::string{name}
-    );
-
-    if (it == frames_.end()) {
-        throw DomainError(
-            "Unknown frame: "
-            + std::string{name}
-        );
-    }
-
-    return it->second;
-}
-
-
-inline std::string_view
-FrameRegistry::name_from_id(
-    int id
-) const
-{
-    auto it = names_.find(id);
-
-    if (it == names_.end()) {
-        throw DomainError(
-            "Invalid internal frame ID"
-        );
-    }
-
-    return it->second;
-}
-
-
-// ============================================================================
-// Frame creation
-// ============================================================================
 
 template<typename Rotation, typename Translation>
 void FrameRegistry::add_frame(
@@ -387,267 +259,31 @@ void FrameRegistry::add_frame(
     Translation translation
 )
 {
-    if (name.empty()) {
-        throw DomainError(
-            "Frame name cannot be empty"
-        );
-    }
+    validate_new_name(name);
 
-    if (frames_.contains(std::string{name})) {
-        throw DomainError(
-            "Frame already exists: "
-            + std::string{name}
-        );
-    }
-
-    /*
-     * Resolve the parent before modifying the graph.
-     */
-    const FrameInfo& parent_info =
-        find(parent);
+    const int parent_id = find_id(parent);
 
     const int graph_id =
         graph_->add_frame(
-            parent_info.graph_id,
+            parent_id,
             std::move(rotation),
             std::move(translation)
         );
 
-    FrameInfo info;
-    info.graph_id = graph_id;
-
-    frames_.emplace(
+    ids_.emplace(
         std::string{name},
-        std::move(info)
+        graph_id
     );
 
     names_.emplace(
         graph_id,
         std::string{name}
     );
-}
 
-
-inline void FrameRegistry::add_body_frame(
-    const Body& body,
-    std::string_view parent
-)
-{
-    if (!bodies_.contains(body.name)) {
-        throw DomainError(
-            "Body is not registered: "
-            + body.name
-        );
-    }
-
-    if (body.frame.empty()) {
-        throw DomainError(
-            "Body has no associated frame: "
-            + body.name
-        );
-    }
-
-    if (frames_.contains(std::string{body.frame})) {
-        throw DomainError(
-            "Frame already exists: "
-            + std::string{body.frame}
-        );
-    }
-
-    /*
-     * The parent determines the ephemeris center when it is itself
-     * associated with a celestial body.
-     *
-     * Otherwise we use CALCEPH's default center.
-     */
-    const FrameInfo& parent_info =
-        find(parent);
-
-    int center = 1;
-
-    if (!parent_info.body.empty()) {
-        const Body& parent_body =
-            bodies_.get(parent_info.body);
-
-        center = parent_body.calceph_id;
-    }
-
-    /*
-     * Body-fixed frame:
-     *
-     *   translation = body position relative to center
-     *   rotation    = body orientation
-     */
-    add_frame(
-        body.frame,
-        parent,
-
-        frames::EphemerisRotation(
-            ephemeris_,
-            body.calceph_id
-        ),
-
-        frames::EphemerisTranslation(
-            ephemeris_,
-            body.calceph_id,
-            center
-        )
+    frames_.emplace(
+        graph_id,
+        FrameInfo{}
     );
-
-    /*
-     * Associate the public frame with the body.
-     */
-    frames_.at(
-        std::string{body.frame}
-    ).body = body.name;
-}
-
-
-// ============================================================================
-// Evaluation
-// ============================================================================
-
-inline void FrameRegistry::update(
-    double t
-)
-{
-    graph_->update(t);
-}
-
-
-inline FrameRegistry::Vector3
-FrameRegistry::position(
-    std::string_view frame,
-    std::string_view reference
-) const
-{
-    const FrameInfo& frame_info =
-        find(frame);
-
-    const FrameInfo& reference_info =
-        find(reference);
-
-    return graph_->position(
-        frame_info.graph_id,
-        reference_info.graph_id
-    );
-}
-
-
-inline FrameRegistry::Quaternion
-FrameRegistry::attitude(
-    std::string_view frame,
-    std::string_view reference
-) const
-{
-    const FrameInfo& frame_info =
-        find(frame);
-
-    const FrameInfo& reference_info =
-        find(reference);
-
-    return graph_->attitude(
-        frame_info.graph_id,
-        reference_info.graph_id
-    );
-}
-
-
-// ============================================================================
-// Information
-// ============================================================================
-
-inline bool FrameRegistry::contains(
-    std::string_view name
-) const noexcept
-{
-    return frames_.find(
-        std::string{name}
-    ) != frames_.end();
-}
-
-
-inline bool FrameRegistry::is_body_frame(
-    std::string_view name
-) const noexcept
-{
-    auto it = frames_.find(
-        std::string{name}
-    );
-
-    return it != frames_.end()
-        && !it->second.body.empty();
-}
-
-
-inline const Body&
-FrameRegistry::body(
-    std::string_view frame
-) const
-{
-    const FrameInfo& info =
-        find(frame);
-
-    if (info.body.empty()) {
-        throw DomainError(
-            "Frame is not associated with a celestial body: "
-            + std::string{frame}
-        );
-    }
-
-    return bodies_.get(info.body);
-}
-
-
-inline std::string_view
-FrameRegistry::root() const noexcept
-{
-    return root_name_;
-}
-
-
-inline std::string_view
-FrameRegistry::parent(
-    std::string_view frame
-) const
-{
-    const FrameInfo& info =
-        find(frame);
-
-    if (info.graph_id == 0) {
-        throw DomainError(
-            "Root frame has no parent"
-        );
-    }
-
-    const int parent_id =
-        graph_->get_parent(info.graph_id);
-
-    return name_from_id(parent_id);
-}
-
-
-inline std::vector<std::string>
-FrameRegistry::children(
-    std::string_view frame
-) const
-{
-    const FrameInfo& info =
-        find(frame);
-
-    const auto ids =
-        graph_->get_children(info.graph_id);
-
-    std::vector<std::string> result;
-    result.reserve(ids.size());
-
-    for (const int id : ids) {
-        result.emplace_back(
-            name_from_id(id)
-        );
-    }
-
-    return result;
 }
 
 } // namespace astro::core
