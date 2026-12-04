@@ -1,45 +1,42 @@
-import re
+import os
 from pathlib import Path
 from conan import ConanFile
-from conan.tools.files import copy
 from conan.tools.cmake import cmake_layout, CMake, CMakeToolchain, CMakeDeps
-from conan.tools.build import check_min_cppstd
+from conan.tools.files import copy
 
 
 class AstroConan(ConanFile):
     name = "astro"
+    version = "0.1.0"
     settings = "os", "arch", "compiler", "build_type"
-    exports_sources = "include/*", "tests/*", "src/*"
+    exports_sources = "CMakeLists.txt", "VERSION", "include/*", "src/*", "tests/*"
     package_type = "library"
     options = {
+        "shared": [True, False],
         "asan":     [True, False],
         "coverage": [True, False],
         "perf":     [True, False],
     }
     default_options = {
-        "asan":     False,
-        "coverage": False,
-        "perf":     False,
+        "shared":     False,
+        "asan":       False,
+        "coverage":   False,
+        "perf":       False,
     }
 
-    def set_version(self):
-        with open("VERSION") as f:
-            self.version = f.read().strip()
-
     def requirements(self):
+        # Core mathematical / orbital / frames dependencies (all header-only or conan-center)
         self.requires("eigen/3.4.0")
-
         self.requires("orbit/0.1.0")
         self.requires("times/0.1.0")
-        self.requires("interpolation/0.3.0")
-        self.requires("frames/0.2.0")
-        self.requires("ode/0.1.0")
+        self.requires("frames/0.1.0")
+        # mp-units provides the quantity/unit framework used by astro::core::units
+        self.requires("mp-units/2.4.0")
+        # calceph provides planetary ephemeris access (calceph.h)
+        self.requires("calceph/3.5.5")
 
     def build_requirements(self):
         self.test_requires("catch2/3.4.0")
-
-    def validate(self):
-        check_min_cppstd(self, 20)
 
     def layout(self):
         cmake_layout(self)
@@ -53,26 +50,29 @@ class AstroConan(ConanFile):
         CMakeDeps(self).generate()
 
     def build(self):
-        if self.conf.get("tools.build:skip_test", default=False):
-            return
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
-        if not self.options.perf:
-            if self.options.asan:
-                self.run(
-                    f"ctest --test-dir {self.build_folder} --output-on-failure",
-                    ignore_errors=True
-                )
-            else:
+        # Run ctest only when not perf build and not explicitly skipped
+        if not self.conf.get("tools.build:skip_test", default=False):
+            if not self.options.perf:
                 cmake.ctest(cli_args=["--output-on-failure"])
 
     def package(self):
-        copy(self, "*.hpp", self.source_folder, self.package_folder)
+        # Copy headers
+        copy(self, "*.hpp", self.source_folder, self.package_folder, keep_path=True)
+        # Copy built library
+        copy(self, "*.lib", self.source_folder, self.package_folder)
+        copy(self, "*.a",   self.source_folder, self.package_folder)
+        # Copy binaries if shared
+        if self.options.shared:
+            copy(self, "*.dll", self.source_folder, self.package_folder)
+            copy(self, "*.so",  self.source_folder, self.package_folder)
+            copy(self, "*.dylib", self.source_folder, self.package_folder)
 
     def package_info(self):
-        self.cpp_info.bindirs = []
-        self.cpp_info.libdirs = []
-
-    def package_id(self):
-        self.info.clear()
+        self.cpp_info.libdirs = ["lib"]
+        self.cpp_info.bindirs = ["bin"]
+        self.cpp_info.libs = ["astro"]
+        if self.options.shared:
+            self.cpp_info.defines = ["ASTRO_SHARED"]
