@@ -1,1 +1,1 @@
-# astro
+<img src="assets/wordmark.png" alt="Astro">
