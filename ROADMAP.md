@@ -25,3 +25,13 @@ Versions are indicative, not dates or release commitments. Existing milestones a
 Priority P0: build, interfaces, CALCEPH and foundational correctness. P1: first validated numerical mission, observations and uncertainty foundations. P2: estimation and advanced mission services. P3: long-term extensions. Dependencies may change the ordering; develop independent modules in parallel.
 
 See ARCHITECTURE.md for scientific scope, module contracts and references.
+
+## Beyond v1: Python interoperability
+| Horizon | Objective | Acceptance gate |
+|---|---|---|
+| Before v1 API freeze | Optional binding feasibility prototype | State/context ownership, propagation, NumPy trajectory/covariance and callback tests |
+| v1.x | Stable native C++ API | No mandatory Python dependency; documented bindable service contracts |
+| v2.0.0 (indicative) | Optional Python bindings | Native/Python numerical parity, lifetime and GIL tests, installable wheels and documented API |
+| v2.x | Python scientific ecosystem | Mission and estimation notebooks, batched analysis, SciPy interoperability and packaging improvements |
+
+The existing scientific milestones remain unchanged. Python delivery is not a v1 release requirement; the feasibility prototype is an architecture validation activity. See [ADR 0015](docs/adr/0015-python-bindings.md).
