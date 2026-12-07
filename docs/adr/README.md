@@ -18,7 +18,8 @@ All records are Proposed. Review before implementation; acceptance requires expl
 | [0012](0012-validation.md) | Validation | Proposed |
 | [0013](0013-polymorphism.md) | Polymorphism | Proposed |
 | [0014](0014-errors.md) | Errors | Proposed |
+| [0015](0015-python-bindings.md) | Python interoperability | Proposed |
 
-Review order: 0001–0004, 0013–0014, 0005–0008, 0009–0011, 0012 (validation applies throughout).
+Review order: 0001–0004, 0013–0015, 0005–0008, 0009–0011, 0012 (validation applies throughout).
 
 [Architecture](../../ARCHITECTURE.md) · [Roadmap](../../ROADMAP.md)
