@@ -70,3 +70,6 @@ Orekit, Tudat, GMAT, SPICE and STK provide functional comparisons.
 
 ## Open decisions
 State composition/type erasure, context ownership, phase graph execution, units boundary, covariance representation, event discontinuities and ABI require detailed architecture decision records. See ROADMAP.md for indicative milestones.
+
+## Future Python interoperability (v2)
+Python is a planned optional interface, not a dependency of the native C++ core. A separate bindings/python adapter will expose concrete public service contracts using pybind11 as the provisional choice, with NumPy arrays and scikit-build-core packaging. Python will orchestrate missions and scientific analysis while C++ retains numerical kernels. Preserve explicit epochs, frames, units, state layouts, covariance metadata and resource ownership across the boundary. Support batched queries, safe array views, explicit error translation and carefully controlled Python callbacks/GIL handling. Keep native builds and Conan packaging independent of Python. Prototype representative bindings before v1 API freeze; production bindings, wheels and notebooks are v2 goals. See [ADR 0015](docs/adr/0015-python-bindings.md).
